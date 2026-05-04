@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Gelişmiş Sesli Not Defteri</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(135deg, #1e1e1e, #2c2c2c);
+    color: white;
+}
+
+h1 {
+    margin-top: 20px;
+}
+
+textarea {
+    width: 85%;
+    height: 220px;
+    margin-top: 20px;
+    font-size: 16px;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+button {
+    padding: 12px 20px;
+    font-size: 16px;
+    margin: 8px;
+    cursor: pointer;
+    border-radius: 10px;
+    border: none;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.start { background: green; color: white; }
+.stop { background: red; color: white; }
+.read { background: blue; color: white; }
+.clear { background: orange; color: white; }
+.save { background: purple; color: white; }
+
+.status {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎤 Gelişmiş Sesli Not Defteri</h1>
+
+<button class="start" onclick="startRecognition()">🎤 Başlat</button>
+<button class="stop" onclick="stopRecognition()">⛔ Durdur</button>
+<button class="read" onclick="readText()">🔊 Oku</button>
+<button class="clear" onclick="clearText()">🧹 Temizle</button>
+<button class="save" onclick="saveText()">💾 Kaydet</button>
+
+<div class="status" id="status">Hazır</div>
+
+<textarea id="text" placeholder="Konuş veya yaz..."></textarea>
+
+<script>
+let recognition;
+let isRunning = false;
+
+if ('webkitSpeechRecognition' in window) {
+    recognition = new webkitSpeechRecognition();
+    recognition.lang = "tr-TR";
+    recognition.continuous = true;
+
+    recognition.onstart = () => {
+        document.getElementById("status").innerText = "🎤 Dinleniyor...";
+        isRunning = true;
+    };
+
+    recognition.onend = () => {
+        document.getElementById("status").innerText = "⛔ Durduruldu";
+        isRunning = false;
+    };
+
+    recognition.onresult = function(event) {
+        let textArea = document.getElementById("text");
+        let transcript = event.results[event.results.length - 1][0].transcript;
+
+        // KOMUT ALGILAMA
+        if (transcript.includes("temizle")) {
+            clearText();
+            return;
+        }
+        if (transcript.includes("oku")) {
+            readText();
+            return;
+        }
+        if (transcript.includes("kaydet")) {
+            saveText();
+            return;
+        }
+
+        textArea.value += transcript + " ";
+    };
+
+} else {
+    alert("Tarayıcı desteklemiyor (Chrome kullan)");
+}
+
+function startRecognition() {
+    if (!isRunning) recognition.start();
+}
+
+function stopRecognition() {
+    if (isRunning) recognition.stop();
+}
+
+// Sesli okuma
+function readText() {
+    let text = document.getElementById("text").value;
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "tr-TR";
+    speech.rate = 1;
+    window.speechSynthesis.speak(speech);
+}
+
+// Temizleme
+function clearText() {
+    document.getElementById("text").value = "";
+}
+
+// Kaydetme
+function saveText() {
+    let text = document.getElementById("text").value;
+    let blob = new Blob([text], { type: "text/plain" });
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "not.txt";
+    a.click();
+}
+</script>
+
+</body>
+</html>
